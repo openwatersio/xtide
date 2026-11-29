@@ -87,10 +87,15 @@ jobs:
           existing_pr=$(gh pr list --head "$branch" --json number --jq '.[0].number' 2>/dev/null || true)
           if [ -n "$existing_pr" ]; then
             gh pr edit "$existing_pr" --body "$body"
+            # Replace a pending request for another merge method; a PR with no request may be held on purpose.
+            method=$(gh pr view "$existing_pr" --json autoMergeRequest --jq '.autoMergeRequest.mergeMethod // ""')
+            if [ -n "$method" ] && [ "$method" != "MERGE" ]; then
+              gh pr merge --auto --merge "$existing_pr"
+            fi
           else
             gh pr create \
               --title "Update upstream versions" \
               --body "$body" \
               --head "$branch"
-            gh pr merge --auto --squash "$branch"
+            gh pr merge --auto --merge "$branch"
           fi
