@@ -53,7 +53,7 @@ jobs:
 
       - id: meta
         if: github.event_name == 'push'
-        uses: docker/metadata-action@v5.10.0
+        uses: docker/metadata-action@v6.2.0
         with:
           images: |
             docker.io/openwatersio/xtide
